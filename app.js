@@ -18,6 +18,7 @@ const els = {
   hourlyList: document.querySelector("#hourlyList"),
   dailyList: document.querySelector("#dailyList"),
   updatedAt: document.querySelector("#updatedAt"),
+  unitButtons: document.querySelectorAll("[data-unit]"),
 };
 
 const weatherLabels = new Map([
@@ -57,10 +58,29 @@ function setAlert(message = "") {
 function setBusy(isBusy) {
   els.locationButton.disabled = isBusy;
   els.searchForm.querySelector("button").disabled = isBusy;
+  els.unitButtons.forEach((button) => {
+    button.disabled = isBusy;
+  });
 }
 
 function formatTemp(value) {
-  return `${Math.round(value)}°`;
+  return `${Math.round(value)}\u00b0`;
+}
+
+function getWindUnit() {
+  return state.units === "fahrenheit" ? "mph" : "kmh";
+}
+
+function getWindLabel() {
+  return state.units === "fahrenheit" ? "mph" : "km/h";
+}
+
+function updateUnitButtons() {
+  els.unitButtons.forEach((button) => {
+    const isActive = button.dataset.unit === state.units;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
 }
 
 function formatHour(iso) {
@@ -91,7 +111,7 @@ function getForecastUrl(latitude, longitude) {
     hourly: "temperature_2m,precipitation_probability,weather_code",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
     temperature_unit: state.units,
-    wind_speed_unit: "mph",
+    wind_speed_unit: getWindUnit(),
     timezone: "auto",
   });
   return `${api.forecast}?${params}`;
@@ -122,7 +142,7 @@ function renderWeather(place, data) {
   els.weatherText.textContent = weatherLabels.get(current.weather_code) || "Current conditions";
   els.currentTemp.textContent = formatTemp(current.temperature_2m);
   els.feelsLike.textContent = `Feels like ${formatTemp(current.apparent_temperature)}`;
-  els.windSpeed.textContent = `${Math.round(current.wind_speed_10m)} mph`;
+  els.windSpeed.textContent = `${Math.round(current.wind_speed_10m)} ${getWindLabel()}`;
   els.humidity.textContent = `${current.relative_humidity_2m}%`;
   els.rainChance.textContent = `${data.daily.precipitation_probability_max[0] ?? 0}%`;
   els.updatedAt.textContent = `Updated ${formatHour(current.time)}`;
@@ -157,7 +177,7 @@ function renderDaily(daily) {
       <article class="day-row">
         <div>
           <div class="day-name">${index === 0 ? "Today" : formatDay(time)}</div>
-          <div class="day-date">${formatDate(time)} · ${label}</div>
+          <div class="day-date">${formatDate(time)} - ${label}</div>
         </div>
         <div class="temp-range">
           <span>${formatTemp(daily.temperature_2m_max[index])}</span>
@@ -252,6 +272,20 @@ els.searchForm.addEventListener("submit", async (event) => {
 
 els.locationButton.addEventListener("click", useCurrentLocation);
 
+els.unitButtons.forEach((button) => {
+  button.addEventListener("click", async () => {
+    const nextUnit = button.dataset.unit;
+    if (nextUnit === state.units || !state.lastPlace) {
+      return;
+    }
+
+    state.units = nextUnit;
+    updateUnitButtons();
+    await loadWeather(state.lastPlace);
+  });
+});
+
+updateUnitButtons();
 useCurrentLocation();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

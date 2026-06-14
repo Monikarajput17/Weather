@@ -34,6 +34,11 @@ input {
   font: inherit;
 }
 
+button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
 .app-shell {
   width: min(100%, 460px);
   min-height: 100vh;
@@ -136,11 +141,37 @@ h2 {
   top: -7px;
 }
 
+.unit-toggle {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 42px);
+  gap: 4px;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  background: rgba(9, 13, 16, 0.46);
+}
+
+.unit-toggle button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.unit-toggle button.is-active {
+  color: #091011;
+  background: var(--teal);
+}
+
 .search-form {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
-  margin: 22px 0 18px;
+  margin: 14px 0 18px;
 }
 
 .search-form input {
