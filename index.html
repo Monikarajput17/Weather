@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Now</title>
+    <meta name="theme-color" content="#101114" />
+    <link rel="preconnect" href="https://api.open-meteo.com" />
+    <link rel="preconnect" href="https://geocoding-api.open-meteo.com" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-panel" aria-label="Current weather">
+        <div class="status-bar">
+          <div>
+            <p class="eyebrow">Weather Now</p>
+            <h1 id="placeName">Detecting location</h1>
+          </div>
+          <button id="locationButton" class="icon-button" type="button" aria-label="Use my location" title="Use my location">
+            <span class="loc-glyph" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <form id="searchForm" class="search-form" autocomplete="off">
+          <label class="sr-only" for="cityInput">Search city</label>
+          <input id="cityInput" name="city" type="search" placeholder="Search city" />
+          <button type="submit">Search</button>
+        </form>
+
+        <div id="alert" class="alert" role="status" aria-live="polite"></div>
+
+        <div class="current-grid">
+          <div class="weather-mark" id="weatherMark" aria-hidden="true">
+            <span class="sun-core"></span>
+            <span class="cloud cloud-a"></span>
+            <span class="cloud cloud-b"></span>
+          </div>
+          <div class="current-reading">
+            <p id="weatherText">Loading live data</p>
+            <strong id="currentTemp">--°</strong>
+            <span id="feelsLike">Feels like --°</span>
+          </div>
+        </div>
+
+        <div class="metric-row" aria-label="Weather details">
+          <article>
+            <span>Wind</span>
+            <strong id="windSpeed">--</strong>
+          </article>
+          <article>
+            <span>Humidity</span>
+            <strong id="humidity">--</strong>
+          </article>
+          <article>
+            <span>Rain</span>
+            <strong id="rainChance">--</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="forecast-panel" aria-label="Hourly forecast">
+        <div class="section-title">
+          <h2>Next Hours</h2>
+          <span id="updatedAt">Live API</span>
+        </div>
+        <div id="hourlyList" class="hourly-list"></div>
+      </section>
+
+      <section class="forecast-panel" aria-label="Seven day forecast">
+        <div class="section-title">
+          <h2>7 Days</h2>
+          <span>Open-Meteo</span>
+        </div>
+        <div id="dailyList" class="daily-list"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
